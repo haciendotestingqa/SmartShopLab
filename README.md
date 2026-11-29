@@ -26,6 +26,7 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 - [Design system](#design-system)
 - [API endpoints](#api-endpoints)
 - [CI/CD](#cicd)
+- [Example: finding to fix](#example-finding-to-fix)
 - [License](#license)
 
 ## Overview
@@ -286,6 +287,15 @@ Stages are reusable workflows (`.github/workflows/_*.yml`) that the orchestrator
 - Local HTML → `npm run reports:collect` → commit `published-reports/**/*.html` when you want a curated snapshot in git.
 
 **Secrets / env (names only):** `OPENROUTER_API_KEY` on Render (and locally in `.env.ai-evals`). Do not commit keys.
+
+## Example: finding to fix
+
+The lab tracks one finding end to end, from the report to the fix:
+
+1. **Finding:** the cart button read `Cart with 1 items`, and every add-to-cart button had the same accessible name. Recorded as issues [#2](https://github.com/haciendotestingqa/SmartShopLab/issues/2) and [#3](https://github.com/haciendotestingqa/SmartShopLab/issues/3) with priority labels.
+2. **Fix:** [PR #7](https://github.com/haciendotestingqa/SmartShopLab/pull/7) uses the singular form for one item and names each button after its product (`Add to Cart: <product>`). The visible text stays first, as WCAG 2.5.3 (Label in Name) requires.
+3. **Verification:** `@atc:ATC-CART-005` fails on the old label (`Received: "Cart with 1 items"`) and passes on the fix. The add-to-cart locators in `purchase-flow` and the architecture specs use the new accessible names.
+4. **Closure:** `Closes #2` and `Closes #3` in the PR description close both issues when it merges.
 
 ## License
 
