@@ -183,7 +183,7 @@ Canary: `npm run test:synthetic` → `monitoring/synthetic/check.mjs`. The execu
 |----------|------|---------|
 | `pipeline.yml` | Orchestrator: decides which stages run | Pull request to `main`; manual with `stage` = `gate` / `regression` / `synthetic` |
 | `_test-build.yml` | TestBuild: `npm ci` + `npm run build` | Called by the pipeline |
-| `_smoke.yml` | Smoke: only Playwright specs whose title ends in `(P0)` | Called by the pipeline |
+| `_smoke.yml` | Smoke: only Playwright specs tagged `@p0` (`--grep @p0`) | Called by the pipeline |
 | `_regression.yml` | Regression: all web specs + Newman + Pact (no demo FAILs, no AI evals) | Manual (`stage=regression`) |
 | `_synthetic.yml` | Canary stage | Called by `synthetic.yml` and the pipeline |
 | `synthetic.yml` | Scheduled canary (every 6 hours) + manual | Cron / manual |
@@ -191,6 +191,6 @@ Canary: `npm run test:synthetic` → `monitoring/synthetic/check.mjs`. The execu
 
 - The pipeline's `Gate` job is the single check to require in branch protection (TestBuild + Smoke).
 - Gate failures (block merge) are separate from evidence-publishing failures and from monitoring (canary never blocks a PR).
-- Smoke selects tests by the `(P0)` suffix in the test title. Keep that suffix when tagging priorities.
+- Smoke selects tests by the Playwright tag `@p0` (`test(title, { tag: '@p0' }, fn)`), not by the title text. Priorities are tags (`@p0`, `@p1`); keep the `@atc:` id in the title for traceability.
 - Reusable workflows must live in `.github/workflows/` (GitHub requirement); the `_` prefix marks "not run on their own".
 - Cancelled concurrent runs are not product failures.

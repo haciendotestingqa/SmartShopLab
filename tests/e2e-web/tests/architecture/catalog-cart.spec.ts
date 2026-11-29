@@ -10,7 +10,7 @@ import { expect, test } from '../../architecture/fixtures/test-fixtures';
 test.describe.configure({ mode: 'serial' });
 
 test.describe('Catalog and cart (architecture)', () => {
-  test('@atc:ATC-CART-001 adding a laptop from the catalog updates the badge, the cart and the API (P0)', async ({
+  test('@atc:ATC-CART-001 adding a laptop from the catalog updates the badge, the cart and the API', { tag: '@p0' }, async ({
     catalog,
     header,
     cart,
@@ -33,7 +33,7 @@ test.describe('Catalog and cart (architecture)', () => {
     expect(await api.quantityOf(laptop.id)).toBe(2);
   });
 
-  test('@atc:ATC-CART-002 quantity changes stay consistent between the UI and the API (P0)', async ({
+  test('@atc:ATC-CART-002 quantity changes stay consistent between the UI and the API', { tag: '@p0' }, async ({
     catalog,
     header,
     cart,
@@ -69,7 +69,7 @@ test.describe('Catalog and cart (architecture)', () => {
     await expectCartConsistent(2);
   });
 
-  test('@atc:ATC-CART-003 removing headphones updates the UI and the API (P1)', async ({
+  test('@atc:ATC-CART-003 removing headphones updates the UI and the API', { tag: '@p1' }, async ({
     catalog,
     header,
     cart,
@@ -89,7 +89,7 @@ test.describe('Catalog and cart (architecture)', () => {
     expect(await api.quantityOf(headphones.id)).toBe(0);
   });
 
-  test('@atc:ATC-CART-004 the cart badge equals the sum of all quantities returned by the API (P1)', async ({
+  test('@atc:ATC-CART-004 the cart badge equals the sum of all quantities returned by the API', { tag: '@p1' }, async ({
     catalog,
     header,
     api,
