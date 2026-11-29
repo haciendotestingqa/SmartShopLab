@@ -107,4 +107,20 @@ test.describe('Catalog and cart (architecture)', () => {
     const units = await api.totalUnits();
     await expect(header.cartBadge()).toHaveText(String(units));
   });
+
+  test('@atc:ATC-CART-005 the cart button uses the singular "item" when one unit is in the cart', { tag: '@p1' }, async ({
+    catalog,
+    header,
+    cart,
+    testContext,
+  }) => {
+    const { headphones } = testContext.products;
+
+    await catalog.goHome();
+    await header.openCart();
+    await cart.remove(headphones.name);
+
+    await expect(header.cartBadge()).toHaveText('1');
+    await expect(header.cartButton()).toHaveAccessibleName('Cart with 1 item');
+  });
 });
