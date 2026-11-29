@@ -40,7 +40,10 @@ async function fetchOnce(url) {
     const body = await response.text();
     return { status: response.status, body, ms: Math.round(performance.now() - started) };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    // Node's fetch reports a generic "fetch failed"; the real cause (ECONNREFUSED, ENOTFOUND...) lives in `cause`.
+    const message = error instanceof Error ? error.message : String(error);
+    const code = error instanceof Error ? error.cause?.code : undefined;
+    const reason = code ? `${message}: ${code}` : message;
     return { error: reason, ms: Math.round(performance.now() - started) };
   }
 }
