@@ -224,7 +224,7 @@ SmartShopLab/
 │   ├── contract-tests/      # Pact
 │   └── ai-evals/            # Heuristic + LLM-as-judge
 ├── published-reports/       # Versioned HTML for GitHub Pages
-└── .github/workflows/       # qa-reports.yml → Pages
+└── .github/workflows/       # pipeline (orchestrator) + reusable stages + canary + qa-reports → Pages
 ```
 
 ## Environment variables
@@ -273,13 +273,15 @@ Neon tokens (`#f714aa` / `#f97b3a` / `#f9d20c`) in `web-frontend/src/theme.ts` a
 
 ## CI/CD
 
-Workflow: [`.github/workflows/qa-reports.yml`](.github/workflows/qa-reports.yml)
+| Workflow | Trigger | What happens |
+|----------|---------|--------------|
+| [`pipeline.yml`](.github/workflows/pipeline.yml) | Pull request / manual | **Orchestrator**: TestBuild → Smoke → `Gate` (manual `stage=regression` adds full Regression) |
+| [`synthetic.yml`](.github/workflows/synthetic.yml) | Every 6 hours / manual | **Canary** against the hosted web + API (never blocks a PR) |
+| [`qa-reports.yml`](.github/workflows/qa-reports.yml) | Push to `main` / manual | Install → run web/API/contract/load suites → build reports site → deploy **GitHub Pages** |
 
-| Trigger | What happens |
-|---------|----------------|
-| Push to `main` / `workflow_dispatch` | Install → run web/API/contract/load suites → build reports site → deploy **GitHub Pages** |
+Stages are reusable workflows (`.github/workflows/_*.yml`) that the orchestrator composes; the canary logic lives in [`monitoring/synthetic/`](monitoring/synthetic/README.md) (`npm run test:synthetic`).
 
-- Concurrency group `qa-reports-pages` with `cancel-in-progress: true` (newer pushes cancel older runs).
+- `qa-reports-pages` concurrency group with `cancel-in-progress: true` (newer pushes cancel older runs).
 - Hosted CD for the product: **Vercel** (web) · **Render** (API). Pages hosts **QA HTML**, not the store UI.
 - Local HTML → `npm run reports:collect` → commit `published-reports/**/*.html` when you want a curated snapshot in git.
 
