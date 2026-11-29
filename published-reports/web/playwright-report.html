@@ -78,8 +78,8 @@
           <div class="brand-tag">SmartShopLab QA Lab</div>
           <h1>SmartShopLab — Playwright E2E</h1>
           <p>Chromium · catalog, cart, and chatbot</p>
-          <p><span class="badge">PASS</span> 3/3 passed · 5.9s</p>
-          <p>Generated: 2026-11-19T21:38:55.892Z</p>
+          <p><span class="badge">PASS</span> 8/8 passed · 18.3s</p>
+          <p>Generated: 2026-11-29T22:49:40.499Z</p>
         </div>
       </div>
       <div class="tool-logo" title="Playwright">
@@ -96,19 +96,49 @@
       <tbody><tr>
         <td>ai-chat.spec.ts › AI chatbot › opens widget and gets a factual laptop reply</td>
         <td style="color:#16a34a;font-weight:700">PASS</td>
-        <td><pre>Duration: 2.19s
+        <td><pre>Duration: 2.20s
 OK</pre></td>
       </tr>
 <tr>
         <td>ai-chat.spec.ts › AI chatbot › detects hallucinated reply with lifetime warranty trigger</td>
         <td style="color:#16a34a;font-weight:700">PASS</td>
-        <td><pre>Duration: 2.15s
+        <td><pre>Duration: 1.30s
+OK</pre></td>
+      </tr>
+<tr>
+        <td>architecture/catalog-cart.spec.ts › Catalog and cart (architecture) › @atc:ATC-CART-001 adding a laptop from the catalog updates the badge, the cart and the API</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>Duration: 1.91s
+OK</pre></td>
+      </tr>
+<tr>
+        <td>architecture/catalog-cart.spec.ts › Catalog and cart (architecture) › @atc:ATC-CART-002 quantity changes stay consistent between the UI and the API</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>Duration: 2.13s
+OK</pre></td>
+      </tr>
+<tr>
+        <td>architecture/catalog-cart.spec.ts › Catalog and cart (architecture) › @atc:ATC-CART-003 removing headphones updates the UI and the API</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>Duration: 1.86s
+OK</pre></td>
+      </tr>
+<tr>
+        <td>architecture/catalog-cart.spec.ts › Catalog and cart (architecture) › @atc:ATC-CART-004 the cart badge equals the sum of all quantities returned by the API</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>Duration: 1.82s
+OK</pre></td>
+      </tr>
+<tr>
+        <td>architecture/catalog-cart.spec.ts › Catalog and cart (architecture) › @atc:ATC-CART-005 the cart button uses the singular &quot;item&quot; when one unit is in the cart</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>Duration: 1.89s
 OK</pre></td>
       </tr>
 <tr>
         <td>purchase-flow.spec.ts › Web purchase flow › browses catalog, adds Laptop and checks cart</td>
         <td style="color:#16a34a;font-weight:700">PASS</td>
-        <td><pre>Duration: 3.36s
+        <td><pre>Duration: 2.97s
 OK</pre></td>
       </tr></tbody>
     </table>
