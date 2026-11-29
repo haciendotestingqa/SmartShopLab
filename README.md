@@ -4,9 +4,18 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E%20web-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2052-000020?logo=expo&logoColor=white)](https://expo.dev/)
+[![Canary](https://github.com/haciendotestingqa/SmartShopLab/actions/workflows/synthetic.yml/badge.svg)](https://github.com/haciendotestingqa/SmartShopLab/actions/workflows/synthetic.yml)
 [![Reports](https://img.shields.io/badge/QA%20reports-GitHub%20Pages-222?logo=githubpages&logoColor=white)](https://haciendotestingqa.github.io/SmartShopLab/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistant (**Lumina**). Built to practice full-stack TypeScript and a layered test strategy: E2E, contracts, API, load, and LLM quality.
+
+**What this demonstrates**
+
+- **Layered testing:** UI regression, contracts, API, capacity and LLM quality are kept in separate suites instead of one flaky pile.
+- **Agentic QE:** an `AGENTS.md` entry point, a project-agnostic skill pack and pinned MCP servers let coding agents do QA work consistently.
+- **CI with three roles:** a PR gate (`Gate`), evidence published to GitHub Pages, and a scheduled canary that never blocks a PR.
+- **Finding to fix:** an accessibility bug goes from issue to fix to regression test (see [the example](#example-finding-to-fix)).
 
 **Built by** [@haciendotestingqa](https://github.com/haciendotestingqa)
 
@@ -16,6 +25,7 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 
 - [Overview](#overview)
 - [Live demo](#live-demo)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [How to try the lab](#how-to-try-the-lab)
@@ -23,6 +33,7 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 - [Project layout](#project-layout)
 - [Environment variables](#environment-variables)
 - [AI testing strategy](#ai-testing-strategy)
+- [Agentic QE layer](#agentic-qe-layer)
 - [Design system](#design-system)
 - [API endpoints](#api-endpoints)
 - [CI/CD](#cicd)
@@ -40,6 +51,8 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 | Contracts | Pact | Consumer/provider green path + `magicField` demo break |
 | Load | k6 | Capacity (p95/p99, errors, timeouts) — not model quality |
 | AI evals | OpenRouter + rules / judge | Hallucination probes and rubric scoring |
+| Monitoring | Synthetic canary (Node, no dependencies) | Hosted web + API reachable and serving the right content, every 6 hours |
+| Agentic QE | `AGENTS.md` + skill pack + MCP | Consistent, traceable QA work by coding agents (`@atc` ids, `@p0` smoke tags) |
 | Reports | GitHub Actions → Pages | HTML evidence published on every `main` push |
 
 > [!NOTE]
@@ -61,6 +74,28 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 
 > [!WARNING]
 > Render free tier has a **cold start** (~30–60 s on the first request). The web/app splash retries `/api/products` with backoff.
+
+## Screenshots
+
+Web app (dark theme is the default; the toggle switches to light):
+
+| Catalog (dark) | Catalog (light) |
+|----------------|-----------------|
+| ![Product catalog, dark theme](docs/images/web-catalog-dark.png) | ![Product catalog, light theme](docs/images/web-catalog-light.png) |
+
+| Cart | Lumina chat (ai-mock) |
+|------|------------------------|
+| ![Cart with two items and total](docs/images/web-cart.png) | ![Lumina assistant answering a laptop question](docs/images/web-chat.png) |
+
+Mobile app (Expo Go on Android, catalog and cart):
+
+| Catalog | Cart |
+|---------|------|
+| ![Mobile catalog on Android](docs/images/mobile-catalog.png) | ![Mobile cart on Android](docs/images/mobile-cart.png) |
+
+QA evidence published on every `main` push ([open the site](https://haciendotestingqa.github.io/SmartShopLab/)):
+
+![QA Reports index on GitHub Pages](docs/images/qa-reports-site.png)
 
 ## Requirements
 
@@ -161,7 +196,15 @@ npm run dev   # terminal 1 — leave running
 | 5 | Newman demo FAIL | `npm run test:api-postman:fail` | Assert `count === 999` fails | `.../newman-demo-fail-report.html` |
 | 6 | k6 | `npm run test:load` | ~40 s, thresholds OK | `tests/performance/reports/k6-report.html` |
 
-**Playwright coverage:** `purchase-flow.spec.ts` (cart outcomes) · `ai-chat.spec.ts` (FAB + mock replies / lifetime-warranty trigger).
+**Playwright coverage:** `purchase-flow.spec.ts` (cart outcomes) · `ai-chat.spec.ts` (FAB + mock replies / lifetime-warranty trigger) · `tests/architecture/catalog-cart.spec.ts` (Components + Fixtures pattern, titles carry `@atc:ATC-CART-NNN`, priorities as `@p0` / `@p1` tags).
+
+Run only the architecture specs, or only the smoke subset that gates PRs:
+
+```bash
+cd tests/e2e-web
+npx playwright test tests/architecture --grep @atc   # architecture specs
+npx playwright test tests/architecture --grep @p0    # smoke (PR gate)
+```
 
 ### C) Mobile app + Maestro
 
@@ -198,6 +241,7 @@ npm run reports:collect
 | Script | Tool | Prerequisites |
 |--------|------|---------------|
 | `npm run test:web` | Playwright | Browsers installed; auto-starts stack |
+| `npm run test:synthetic` | Canary | Network access (probes the hosted web + API; override with `SYNTHETIC_WEB_URL` / `SYNTHETIC_API_URL`) |
 | `npm run test:mobile` | Maestro | Expo Go + emulator |
 | `npm run test:mobile:ai` | Maestro + judge | Metro + backend + `.env.ai-evals` |
 | `npm run test:load` | k6 | Backend `:3001` |
@@ -218,14 +262,23 @@ SmartShopLab/
 ├── web-frontend/            # React + Vite + Tailwind
 ├── mobile-app/              # React Native + Expo + NativeWind
 ├── tests/
-│   ├── e2e-web/             # Playwright
+│   ├── e2e-web/             # Playwright (specs + architecture/ Components + Fixtures)
 │   ├── e2e-mobile/          # Maestro flows
 │   ├── performance/         # k6
 │   ├── api-integration/     # Postman / Newman
 │   ├── contract-tests/      # Pact
 │   └── ai-evals/            # Heuristic + LLM-as-judge
+├── monitoring/synthetic/    # Canary probes for the hosted web + API (check.mjs + targets.json)
+├── packages/agentic-qe/     # Project-agnostic skill pack (source of truth)
+├── .agents/skills/          # Symlink to the skill pack so agents discover it
+├── AGENTS.md                # Agent entry point: map, rules, Project profile
+├── .mcp.json                # Pinned MCP servers (.cursor/mcp.json links to it)
+├── scripts/                 # collect-reports.js (local HTML → published-reports/)
 ├── published-reports/       # Versioned HTML for GitHub Pages
-└── .github/workflows/       # pipeline (orchestrator) + reusable stages + canary + qa-reports → Pages
+├── docs/images/             # README screenshots
+└── .github/
+    ├── workflows/           # pipeline (orchestrator) + reusable stages + canary + qa-reports → Pages
+    └── actions/             # Composite action shared by the stages (setup-node-deps)
 ```
 
 ## Environment variables
@@ -252,6 +305,31 @@ SmartShopLab/
 | Command | `npm run test:web` | `npm run test:mobile:ai` |
 
 Mock answers *“does chat work?”*; the judge answers *“is the answer acceptable for the store?”*. k6 measures **capacity**, not model quality.
+
+## Agentic QE layer
+
+How coding agents (Cursor, Claude Code, OpenCode) are set up to do QA work in this repo:
+
+| Piece | Where | Role |
+|-------|-------|------|
+| Entry point | [`AGENTS.md`](AGENTS.md) | Monorepo map, non-negotiables and a **Project profile** (URLs, commands, quirks, intentional failures) |
+| Skill pack | [`packages/agentic-qe/`](packages/agentic-qe/README.md) | Five project-agnostic skills; the registry says which one to load |
+| Rule bridge | `.cursor/rules/` | Makes the agent read `AGENTS.md` and the registry before QA work |
+| MCP servers | [`.mcp.json`](.mcp.json) | `playwright` (explore the running UI) and `context7` (current library docs), versions pinned |
+| Test pattern | `tests/e2e-web/architecture/` | Components + Fixtures, specs traced with `@atc:ATC-<AREA>-NNN` |
+
+Skills in the pack (one at a time, chosen by task):
+
+| Skill | Use it to |
+|-------|-----------|
+| `shift-left-refinement` | Turn a diff or story into a test plan before writing automation |
+| `agentic-exploratory-testing` | Explore a flow through UI, API and state; log findings |
+| `playwright-architecture-automation` | Write specs with the Components + Fixtures pattern |
+| `release-gate-signoff` | Aggregate evidence into GO / GO_WITH_RISK / NO-GO |
+| `synthetic-observability-triage` | Classify a canary or CI failure and pick one next action |
+
+> [!NOTE]
+> Skills never hold project values. URLs, ports and quirks live only in the Project profile, so the same pack can be reused in other repositories.
 
 ## Design system
 
@@ -295,8 +373,8 @@ The lab tracks one finding end to end, from the report to the fix:
 1. **Finding:** the cart button read `Cart with 1 items`, and every add-to-cart button had the same accessible name. Recorded as issues [#2](https://github.com/haciendotestingqa/SmartShopLab/issues/2) and [#3](https://github.com/haciendotestingqa/SmartShopLab/issues/3) with priority labels.
 2. **Fix:** [PR #7](https://github.com/haciendotestingqa/SmartShopLab/pull/7) uses the singular form for one item and names each button after its product (`Add to Cart: <product>`). The visible text stays first, as WCAG 2.5.3 (Label in Name) requires.
 3. **Verification:** `@atc:ATC-CART-005` fails on the old label (`Received: "Cart with 1 items"`) and passes on the fix. The add-to-cart locators in `purchase-flow` and the architecture specs use the new accessible names.
-4. **Closure:** `Closes #2` and `Closes #3` in the PR description close both issues when it merges.
+4. **Closure:** the PR description carried `Closes #2` and `Closes #3`, so merging it closed both issues.
 
 ## License
 
-Educational lab by [@haciendotestingqa](https://github.com/haciendotestingqa) — SmartShopLab.
+[MIT](LICENSE). Educational lab by [@haciendotestingqa](https://github.com/haciendotestingqa) — SmartShopLab.
