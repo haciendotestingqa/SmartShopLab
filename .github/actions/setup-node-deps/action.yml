@@ -1,0 +1,21 @@
+name: Setup Node and install dependencies
+description: Installs Node.js with npm cache and runs `npm ci`. Call it after `actions/checkout`.
+
+inputs:
+  node-version:
+    description: Node.js version
+    required: false
+    default: '22'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

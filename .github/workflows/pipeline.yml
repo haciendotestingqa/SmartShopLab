@@ -1,0 +1,70 @@
+name: Pipeline
+
+# Orchestrator. It only decides WHICH stages run and in what order; each stage lives in a
+# reusable workflow (_*.yml). Evidence publishing to GitHub Pages stays in qa-reports.yml.
+#
+#   pull_request            -> TestBuild -> Smoke -> Gate (single required check)
+#   manual: stage=gate      -> same as a pull request
+#   manual: stage=regression-> TestBuild -> Smoke -> Regression
+#   manual: stage=synthetic -> canary only
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Which stages to run
+        type: choice
+        default: gate
+        options:
+          - gate
+          - regression
+          - synthetic
+
+permissions:
+  contents: read
+
+# A newer push cancels the older run of the same ref. A cancelled run is not a failure.
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    name: TestBuild
+    if: github.event_name == 'pull_request' || inputs.stage != 'synthetic'
+    uses: ./.github/workflows/_test-build.yml
+
+  smoke:
+    name: Smoke
+    needs: test-build
+    uses: ./.github/workflows/_smoke.yml
+
+  regression:
+    name: Regression
+    needs: smoke
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'regression'
+    uses: ./.github/workflows/_regression.yml
+
+  synthetic:
+    name: Synthetic
+    if: github.event_name == 'workflow_dispatch' && inputs.stage == 'synthetic'
+    uses: ./.github/workflows/_synthetic.yml
+
+  # One stable check name for branch protection ("Gate"), instead of listing every stage.
+  gate:
+    name: Gate
+    needs: [test-build, smoke]
+    if: always() && (github.event_name == 'pull_request' || inputs.stage != 'synthetic')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require TestBuild and Smoke
+        env:
+          TEST_BUILD: ${{ needs.test-build.result }}
+          SMOKE: ${{ needs.smoke.result }}
+        run: |
+          echo "TestBuild: $TEST_BUILD | Smoke: $SMOKE"
+          if [ "$TEST_BUILD" != "success" ] || [ "$SMOKE" != "success" ]; then
+            echo "Gate failed (a cancelled run is not a product failure: check the stage results)."
+            exit 1
+          fi

@@ -1,0 +1,85 @@
+name: Stage - Regression
+
+# Reusable stage (called by pipeline.yml). Full deterministic regression, split in two
+# parallel jobs. Intentional demo failures (Newman count === 999, Pact magicField) and the
+# AI evals / LLM judge are NOT part of this stage: they are teaching demos or quota-limited.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Regression / Web (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node and install
+        uses: ./.github/actions/setup-node-deps
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright (all web specs)
+        run: npm run test:web
+        env:
+          CI: 'true'
+
+      - name: Upload Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-web-evidence
+          path: |
+            tests/e2e-web/reports
+            tests/e2e-web/playwright-report
+            tests/e2e-web/test-results
+          retention-days: 7
+
+  api:
+    name: Regression / API and contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node and install
+        uses: ./.github/actions/setup-node-deps
+
+      - name: Build and start backend (AI mock)
+        run: |
+          npm run build -w backend
+          AI_PROVIDER=mock NODE_ENV=production PORT=3001 npm run start -w backend &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3001/health >/dev/null; then
+              echo "Backend OK"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend did not respond on :3001"
+          exit 1
+
+      - name: Newman (API)
+        run: npm run test:api-postman
+
+      - name: Pact consumer
+        run: npm run test:contract:consumer
+
+      - name: Pact provider
+        run: npm run test:contract:provider
+
+      - name: Upload API evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-api-evidence
+          path: |
+            tests/api-integration/reports
+            tests/contract-tests/reports
+          retention-days: 7
