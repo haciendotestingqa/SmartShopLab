@@ -33,6 +33,7 @@ export default function ProductCard({ product, onAddToCart, isAdding }: ProductC
             data-testid="add-to-cart-btn"
             onClick={() => onAddToCart(product.id)}
             disabled={isAdding}
+            aria-label={isAdding ? undefined : `Add to Cart: ${product.name}`}
             className="rounded-lg bg-neon-gradient px-4 py-2 text-sm font-semibold text-white shadow-neon transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-neon-pink focus:ring-offset-2 focus:ring-offset-background disabled:opacity-60"
           >
             {isAdding ? 'Adding...' : 'Add to Cart'}

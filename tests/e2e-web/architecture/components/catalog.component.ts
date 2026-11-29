@@ -10,6 +10,9 @@ export class CatalogComponent extends UiBase {
   }
 
   async addToCart(productName: string): Promise<void> {
-    await this.card(productName).getByRole('button', { name: 'Add to Cart' }).click();
+    // Accessible name is "Add to Cart: <product>" (unique per card; keeps the visible label first).
+    await this.card(productName)
+      .getByRole('button', { name: `Add to Cart: ${productName}`, exact: true })
+      .click();
   }
 }

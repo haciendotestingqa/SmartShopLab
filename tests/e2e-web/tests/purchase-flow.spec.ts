@@ -18,7 +18,9 @@ test.describe('Web purchase flow', () => {
       .getByRole('article')
       .filter({ has: page.getByRole('heading', { name: 'SmartBook Pro Laptop' }) });
     await expect(laptopCard).toBeVisible();
-    await laptopCard.getByRole('button', { name: 'Add to Cart' }).click();
+    await laptopCard
+      .getByRole('button', { name: 'Add to Cart: SmartBook Pro Laptop', exact: true })
+      .click();
 
     // Visible outcome: badge / accessible name reflects the add (laptop qty 2 → 3 items)
     await expect(page.getByRole('button', { name: 'Cart with 3 items' })).toBeVisible();
