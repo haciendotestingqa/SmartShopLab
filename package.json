@@ -18,6 +18,7 @@
     "dev:web": "npm run dev -w web-frontend",
     "dev:mobile": "npm run start -w mobile-app",
     "build": "npm run build -w backend && npm run build -w web-frontend",
+    "test:synthetic": "node monitoring/synthetic/check.mjs",
     "test:web": "npm run test -w tests/e2e-web",
     "test:web:ui": "npm run test:ui -w tests/e2e-web",
     "test:web:headed": "npm run test:headed -w tests/e2e-web",

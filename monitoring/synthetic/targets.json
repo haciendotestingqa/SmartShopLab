@@ -1,0 +1,35 @@
+{
+  "baseUrls": {
+    "web": "https://smart-shop-lab-web-frontend.vercel.app",
+    "api": "https://smartshoplab.onrender.com"
+  },
+  "timeoutMs": 45000,
+  "retry": {
+    "attempts": 3,
+    "delayMs": 8000
+  },
+  "probes": [
+    {
+      "id": "web-home",
+      "target": "web",
+      "path": "/",
+      "expect": { "status": 200, "bodyIncludes": ["SmartShopLab"] }
+    },
+    {
+      "id": "api-health",
+      "target": "api",
+      "path": "/health",
+      "expect": { "status": 200, "json": { "status": "ok" } }
+    },
+    {
+      "id": "api-catalog",
+      "target": "api",
+      "path": "/api/products",
+      "expect": {
+        "status": 200,
+        "jsonMin": { "count": 4 },
+        "bodyIncludes": ["SmartBook Pro Laptop"]
+      }
+    }
+  ]
+}
