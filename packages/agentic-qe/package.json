@@ -1,0 +1,16 @@
+{
+  "name": "@smartshoplab/agentic-qe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal Agentic Quality Engineering skill pack for SmartShopLab (portable across repos).",
+  "files": [
+    "skills/**/*.md",
+    "README.md"
+  ],
+  "keywords": [
+    "agentic-qe",
+    "playwright",
+    "mcp",
+    "smartshoplab"
+  ]
+}
