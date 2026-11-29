@@ -17,7 +17,7 @@ Load **one skill at a time** based on the task. Everything project-specific (URL
 | `backend/` | Express + TS API (`:3001`). Catalog, cart, AI chat (mock / OpenRouter), judge |
 | `web-frontend/` | React + Vite + Tailwind (`:5173`). Hosted on Vercel |
 | `mobile-app/` | Expo SDK 52 + NativeWind. Local via Metro / Expo Go |
-| `tests/e2e-web/` | Playwright (production specs) |
+| `tests/e2e-web/` | Playwright (production specs + `architecture/` pattern) |
 | `tests/e2e-mobile/` | Maestro flows |
 | `tests/api-integration/` | Newman / Postman |
 | `tests/contract-tests/` | Pact consumer / provider (+ demo FAIL) |
@@ -137,6 +137,15 @@ State reset: `POST /api/cart/reset`. Cart seed starts with **2** items; purchase
 - Render free tier may cold-start 30-60s — wait/retry before filing "API down".
 - Hosted catalog can lag after code changes until a manual redeploy on Render.
 - Cancelled concurrent CI runs are not product failures.
+
+## Playwright architecture
+
+- Root: `tests/e2e-web/` · `testDir`: `tests/e2e-web/tests/`
+- **Building blocks** in `tests/e2e-web/architecture/`: `config/` (TestContext + data), `api/` (ApiBase), `components/` (UiBase, Header, Catalog, Cart), `fixtures/` (injection + auto cart reset).
+- **Specs** in `tests/e2e-web/tests/architecture/` (they must live under `testDir`), tagged with `@atc:ATC-XXX-NNN` in the title.
+- Legacy specs (`purchase-flow.spec.ts`, `ai-chat.spec.ts`) remain valid and coexist with architecture specs.
+- Workers: `1` on purpose. The backend cart is global state shared by all specs; parallel files interleave and fail.
+- Run: `npm run test:web` (all), or `cd tests/e2e-web && npx playwright test tests/architecture --grep @atc` (only the architecture specs).
 
 ## MCP servers
 
