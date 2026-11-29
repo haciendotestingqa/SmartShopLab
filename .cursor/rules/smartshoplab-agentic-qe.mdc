@@ -1,0 +1,16 @@
+---
+description: SmartShopLab Agentic QE — read AGENTS.md and load skills from .agents/skills
+globs:
+alwaysApply: true
+---
+
+# SmartShopLab Agentic QE
+
+Before planning QA, automation, or CI changes in this repo:
+
+1. Read root `AGENTS.md` (map, non-negotiables, **Project profile**).
+2. Use `.agents/skills/REGISTRY.md` to pick exactly one skill (`.agents/skills/<skill>/SKILL.md`) that matches the task.
+3. Skills are project-agnostic: take URLs, commands and quirks from the Project profile, not from the skill.
+4. Do not break existing `npm run test:*` scripts or intentional demo FAIL suites.
+5. Prefer accessible Playwright locators; no fixed `waitForTimeout`.
+6. `packages/agentic-qe` is the internal shareable skill pack (source of truth); `.agents/skills` is a symlink to it.

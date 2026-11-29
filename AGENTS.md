@@ -1,0 +1,139 @@
+# SmartShopLab — Agent operating manual
+
+This file is the **entry point** for coding agents (Cursor, Claude Code, OpenCode, etc.).
+
+Portable Agentic QE skills are project-agnostic and live in the internal pack, exposed to agents at `.agents/skills/` (symlink to `packages/agentic-qe/skills/`):
+
+→ [`.agents/skills/REGISTRY.md`](.agents/skills/REGISTRY.md) · pack docs: [`packages/agentic-qe/`](packages/agentic-qe/README.md)
+
+Load **one skill at a time** based on the task. Everything project-specific (URLs, commands, quirks) is in the **Project profile** below.
+
+---
+
+## Monorepo map
+
+| Path | Role |
+|------|------|
+| `backend/` | Express + TS API (`:3001`). Catalog, cart, AI chat (mock / OpenRouter), judge |
+| `web-frontend/` | React + Vite + Tailwind (`:5173`). Hosted on Vercel |
+| `mobile-app/` | Expo SDK 52 + NativeWind. Local via Metro / Expo Go |
+| `tests/e2e-web/` | Playwright (production specs) |
+| `tests/e2e-mobile/` | Maestro flows |
+| `tests/api-integration/` | Newman / Postman |
+| `tests/contract-tests/` | Pact consumer / provider (+ demo FAIL) |
+| `tests/performance/` | k6 |
+| `tests/ai-evals/` | Heuristic + LLM-as-judge |
+| `packages/agentic-qe/` | Internal skill pack (project-agnostic skills) |
+| `.agents/skills/` | Symlink to the skill pack so agents discover skills |
+| `published-reports/` | Versioned HTML for GitHub Pages |
+| `.github/workflows/` | `qa-reports.yml` (evidence → Pages) |
+
+---
+
+## Non-negotiables
+
+1. **Do not break** existing `npm run test:*` scripts or replace them with parallel runners.
+2. **English** UI/docs/catalog copy in this lab.
+3. Playwright: prefer `getByRole` / `getByLabel`; avoid fixed `waitForTimeout`.
+4. Web CI chat uses **`ai-mock`**. OpenRouter is for mobile AI / evals — respect free-tier quotas.
+5. Intentional demo failures are **not** product blockers (see Project profile → Known intentional failures).
+6. Secrets stay in gitignored `.env*` / host env vars — never commit keys.
+7. After changing `.env.ai-evals`, **restart the backend** (avoid stale processes on `:3001`).
+
+---
+
+## Which skill to open
+
+| Task | Skill |
+|------|-------|
+| Diff → test ideas | `shift-left-refinement` |
+| Explore a flow (UI+API+state) | `agentic-exploratory-testing` |
+| Write/refactor Playwright architecture tests | `playwright-architecture-automation` |
+| GO / NO-GO sign-off | `release-gate-signoff` |
+| Canary / CI failure triage | `synthetic-observability-triage` |
+
+Path pattern: `.agents/skills/<skill>/SKILL.md`. Full index: `.agents/skills/REGISTRY.md`.
+
+---
+
+# Project profile (SmartShopLab-specific)
+
+Skills read this section for project-specific values. Do not duplicate it inside skills.
+
+## Core commands
+
+```bash
+npm run dev                 # API + web
+npm run test:web            # Playwright
+npm run test:api-postman    # Newman (must pass)
+npm run test:contract:provider
+npm run test:load           # k6
+npm run test:mobile -- tests/e2e-mobile/flows/catalog-and-cart.yaml
+npm run test:mobile:ai      # needs OpenRouter quota
+npm run reports:collect     # copy HTML → published-reports/
+```
+
+## Ports & hosted URLs
+
+| Service | Local | Hosted |
+|---------|-------|--------|
+| API | `http://localhost:3001` | https://smartshoplab.onrender.com |
+| Web | `http://localhost:5173` | https://smart-shop-lab-web-frontend.vercel.app |
+| QA reports | — | https://haciendotestingqa.github.io/SmartShopLab/ |
+
+Health: `GET /health` · Catalog: `GET /api/products` · Cart: `GET /api/cart` · Chat: `POST /api/ai/chat`
+
+## Test layers and tools
+
+| Layer | Tool | Command |
+|-------|------|---------|
+| Web UI | Playwright | `npm run test:web` |
+| API | Newman | `npm run test:api-postman` |
+| Contract | Pact | `npm run test:contract:provider` |
+| Load | k6 | `npm run test:load` |
+| Mobile UI | Maestro | `npm run test:mobile -- tests/e2e-mobile/flows/catalog-and-cart.yaml` |
+| Mobile AI | Maestro + OpenRouter | `npm run test:mobile:ai` |
+| AI quality | Heuristic + LLM judge | `tests/ai-evals/` |
+
+## Evidence and artifacts (for sign-off)
+
+| Suite | Artifact |
+|-------|----------|
+| Web E2E | `tests/e2e-web/reports/` |
+| API | Newman HTML report |
+| Contracts | Pact provider verification output |
+| Load | k6 HTML report |
+| Mobile | Maestro run output |
+| Published | https://haciendotestingqa.github.io/SmartShopLab/ |
+| Hosted checks | Vercel web + Render `/health` + `/api/products` |
+
+## Known intentional failures (not blockers)
+
+- `npm run test:api-postman:fail` (`count === 999`)
+- `npm run test:contract:provider:demo-fail` (`magicField`)
+
+These are teaching demos, not product regressions.
+
+## Triforce probes
+
+| Leg | Probes |
+|-----|--------|
+| UI | Web `:5173` or Vercel; mobile via Expo Go |
+| API | `/health`, `/api/products`, `/api/cart`, `/api/ai/chat` on `:3001` or Render |
+| State | Cart contents, theme mode, chat session, cold-start splash |
+| Data store | None — backend state is in-memory (no database) |
+
+State reset: `POST /api/cart/reset`. Cart seed starts with **2** items; purchase assertions often assume laptop quantity math against that seed.
+
+## Constraints for test design
+
+- Prefer accessible locators: `getByRole`, `getByLabel`, then `getByTestId` / `testID`.
+- Web CI chat uses **ai-mock**; never require OpenRouter for PR gates.
+- OpenRouter free tier is quota-limited (~50 requests/day, key-wide): keep AI tests out of PR gates.
+- Cart endpoints: `POST /api/cart/items` (modes add/set/remove); invalid `productId` returns `400`.
+
+## Environments and hosting quirks
+
+- Render free tier may cold-start 30-60s — wait/retry before filing "API down".
+- Hosted catalog can lag after code changes until a manual redeploy on Render.
+- Cancelled concurrent CI runs are not product failures.
