@@ -137,3 +137,20 @@ State reset: `POST /api/cart/reset`. Cart seed starts with **2** items; purchase
 - Render free tier may cold-start 30-60s — wait/retry before filing "API down".
 - Hosted catalog can lag after code changes until a manual redeploy on Render.
 - Cancelled concurrent CI runs are not product failures.
+
+## MCP servers
+
+Declared in `.mcp.json` (`.cursor/mcp.json` is a symlink to it). Versions are pinned; no secrets are needed.
+
+| Server | Use it for | Do not use it for |
+|--------|-----------|-------------------|
+| `playwright` | UI leg of exploratory testing: navigate, snapshot, click on the running web app | CI gates (use `npm run test:web`), writing selectors blindly without a snapshot |
+| `context7` | Up-to-date docs for libraries (Playwright, Pact, k6, Expo, Express...) before generating code | Project-specific facts (those live in this file) |
+
+Not configured on purpose: a database MCP (the backend has no database) and an OpenAPI MCP (there is no OpenAPI spec; API checks use `curl` or the Postman collection in `tests/api-integration/`).
+
+Rules:
+
+- Start the app first (`npm run dev`) before exploring locally.
+- Prefer the MCP's accessibility snapshot over screenshots to find elements; translate findings into `getByRole` / `getByLabel` locators.
+- MCP exploration produces **findings and test ideas**, not durable tests by itself.
