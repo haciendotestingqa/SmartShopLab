@@ -146,23 +146,43 @@ node -v && npm -v
 
 ## Quick start
 
+Tested on Linux with Node 22 and npm 10 (Node 20+ is the minimum). The first install takes a few minutes.
+
 ```bash
 git clone https://github.com/haciendotestingqa/SmartShopLab.git
 cd SmartShopLab
-npm install
+npm install                                   # installs every workspace
 
-# Web E2E browsers
 npx playwright install --with-deps chromium   # Linux
 # npx playwright install chromium             # macOS
+```
 
-# API + web
+Check the setup with the web suite. It starts the API (`:3001`) and the web (`:5173`) by itself:
+
+```bash
+npm run test:web                              # 8 tests, expected: all passed
+```
+
+To use the app by hand, run both servers and leave this terminal open:
+
+```bash
 npm run dev
 # backend http://localhost:3001
 # web     http://localhost:5173
 ```
 
-> [!TIP]
-> For a fast local validation loop (path **B**), keep `npm run dev` in one terminal and run the suites from the table in [How to try the lab](#how-to-try-the-lab) in another.
+> [!NOTE]
+> Verified on a fresh clone of `main` (Linux, Node 22): `npm install`, the Chromium install, `npm run build` and `npm run test:contract:consumer`.
+
+### Optional: AI keys
+
+Only the AI suites need a key. The web suite uses the deterministic mock and needs none.
+
+```bash
+cp .env.ai-evals.example .env.ai-evals        # then set OPENROUTER_API_KEY and OPENROUTER_MODEL
+```
+
+Get a key at https://openrouter.ai/keys. The backend reads `.env.ai-evals` at startup, so restart `npm run dev` after editing it.
 
 ## How to try the lab
 
@@ -182,13 +202,17 @@ npm run dev
 
 ### B) Local suites (web + API)
 
+Suites 3, 4, 5 and 6 need the API running, so start it first in its own terminal and leave it open:
+
 ```bash
-npm run dev   # terminal 1 — leave running
+npm run dev   # terminal 1, leave running
 ```
+
+Suites 1 and 2 do not need it (suite 1 starts its own servers). k6 (suite 6) needs the `k6` binary, see [Requirements](#requirements).
 
 | # | Suite | Command | Expected | HTML report |
 |---|-------|---------|----------|-------------|
-| 1 | Playwright | `npm run test:web` | Pass | `tests/e2e-web/reports/playwright-report.html` |
+| 1 | Playwright | `npm run test:web` | 8 passed | `tests/e2e-web/reports/playwright-report.html` |
 | 2 | Pact consumer | `npm run test:contract:consumer` | 3/3 | `tests/contract-tests/reports/pact-consumer-report.html` |
 | 3 | Pact provider | `npm run test:contract:provider` | Green | `tests/contract-tests/reports/pact-provider-report.html` |
 | 3b | Pact demo FAIL | `npm run test:contract:provider:demo-fail` | **Expected FAIL** (`magicField`) | `.../pact-provider-demo-fail-report.html` |
@@ -206,22 +230,31 @@ npx playwright test tests/architecture --grep @atc   # architecture specs
 npx playwright test tests/architecture --grep @p0    # smoke (PR gate)
 ```
 
-### C) Mobile app + Maestro
+### C) Mobile app + Maestro (Android emulator)
 
-```bash
-cp mobile-app/.env.example mobile-app/.env
-# Pick ONE API URL, e.g. local Android:
-# EXPO_PUBLIC_API_URL=http://10.0.2.2:3001
-# EXPO_PUBLIC_AI_PROVIDER=openrouter
+Steps in order. Each terminal stays open until the last step.
 
-npm run start -w mobile-app    # press `a` for Android Expo Go
-```
+1. **Emulator:** create an Android AVD with Google Play, boot it, and install **Expo Go for SDK 52** on it. The Expo CLI tells you which Expo Go version it expects.
+2. **Mobile env:** point the app at your local API.
+   ```bash
+   cp mobile-app/.env.example mobile-app/.env
+   # keep this line (the emulator reaches your PC at 10.0.2.2):
+   # EXPO_PUBLIC_API_URL=http://10.0.2.2:3001
+   ```
+3. **API** (terminal 1): `npm run dev:backend`
+4. **Metro** (terminal 2): `npm run start -w mobile-app`, then press `a` to open the app in Expo Go.
+5. **Maestro:** install the CLI, then open a new terminal and check it with `maestro --version`. The runner works with the emulator at `emulator-5554` by default; to change it, copy `.env.maestro.local.example` to `.env.maestro.local`.
+6. **Run the flows** (terminal 3):
+   ```bash
+   npm run test:mobile -- tests/e2e-mobile/flows/catalog-and-cart.yaml
+   npm run test:mobile:ai   # also needs .env.ai-evals; uses your OpenRouter quota
+   ```
 
-If the emulator loses Metro after AVD restart:
+If the emulator loses Metro after an AVD restart, reconnect the ports:
 
 ```bash
 adb reverse tcp:8081 tcp:8081
-adb reverse tcp:3001 tcp:3001   # local API only
+adb reverse tcp:3001 tcp:3001
 ```
 
 | Command | Flow |
@@ -240,18 +273,18 @@ npm run reports:collect
 
 | Script | Tool | Prerequisites |
 |--------|------|---------------|
-| `npm run test:web` | Playwright | Browsers installed; auto-starts stack |
-| `npm run test:synthetic` | Canary | Network access (probes the hosted web + API; override with `SYNTHETIC_WEB_URL` / `SYNTHETIC_API_URL`) |
-| `npm run test:mobile` | Maestro | Expo Go + emulator |
-| `npm run test:mobile:ai` | Maestro + judge | Metro + backend + `.env.ai-evals` |
-| `npm run test:load` | k6 | Backend `:3001` |
-| `npm run test:api-postman` | Newman | Backend `:3001` |
-| `npm run test:api-postman:fail` | Newman | Backend `:3001` (lab FAIL) |
-| `npm run test:contract` | Pact critical | Backend `:3001` |
-| `npm run test:contract:consumer` | Pact consumer | No backend |
-| `npm run test:contract:provider` | Pact provider | Backend `:3001` |
-| `npm run test:contract:*:demo-fail` | Pact demo | Expected break |
-| `npm run test:ai` | Heuristic evals | `.env.ai-evals` |
+| `npm run test:web` | Playwright | Chromium installed. Starts backend and web itself |
+| `npm run test:synthetic` | Canary | Internet access. Probes the hosted web + API (override with `SYNTHETIC_WEB_URL` / `SYNTHETIC_API_URL` to test locally) |
+| `npm run test:mobile` | Maestro | Emulator with Expo Go, Metro running, backend running (`npm run dev:backend`) |
+| `npm run test:mobile:ai` | Maestro + judge | Same as above, plus `.env.ai-evals` with a key |
+| `npm run test:load` | k6 | `k6` installed, backend running (`npm run dev`) |
+| `npm run test:api-postman` | Newman | Backend running (`npm run dev`) |
+| `npm run test:api-postman:fail` | Newman | Backend running (lab FAIL) |
+| `npm run test:contract` | Pact critical | Backend running |
+| `npm run test:contract:consumer` | Pact consumer | Nothing |
+| `npm run test:contract:provider` | Pact provider | Backend running |
+| `npm run test:contract:*:demo-fail` | Pact demo | Backend running; expected break |
+| `npm run test:ai` | Heuristic evals | `.env.ai-evals` with `OPENROUTER_API_KEY` |
 | `npm run test:ai:judge` | LLM judge only | `.env.ai-evals` (no emulator) |
 
 ## Project layout
