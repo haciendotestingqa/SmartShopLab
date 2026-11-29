@@ -23,10 +23,12 @@ Load **one skill at a time** based on the task. Everything project-specific (URL
 | `tests/contract-tests/` | Pact consumer / provider (+ demo FAIL) |
 | `tests/performance/` | k6 |
 | `tests/ai-evals/` | Heuristic + LLM-as-judge |
+| `monitoring/synthetic/` | Hosted canary probes (`check.mjs` + `targets.json`, zero dependencies) |
 | `packages/agentic-qe/` | Internal skill pack (project-agnostic skills) |
 | `.agents/skills/` | Symlink to the skill pack so agents discover skills |
 | `published-reports/` | Versioned HTML for GitHub Pages |
-| `.github/workflows/` | `qa-reports.yml` (evidence → Pages) |
+| `.github/workflows/` | `pipeline.yml` (orchestrator), `_*.yml` (reusable stages), `synthetic.yml` (scheduled canary), `qa-reports.yml` (evidence → Pages) |
+| `.github/actions/` | Composite actions shared by the stages (`setup-node-deps`) |
 
 ---
 
@@ -70,6 +72,7 @@ npm run test:contract:provider
 npm run test:load           # k6
 npm run test:mobile -- tests/e2e-mobile/flows/catalog-and-cart.yaml
 npm run test:mobile:ai      # needs OpenRouter quota
+npm run test:synthetic      # canary against the hosted web + API
 npm run reports:collect     # copy HTML → published-reports/
 ```
 
@@ -163,3 +166,31 @@ Rules:
 - Start the app first (`npm run dev`) before exploring locally.
 - Prefer the MCP's accessibility snapshot over screenshots to find elements; translate findings into `getByRole` / `getByLabel` locators.
 - MCP exploration produces **findings and test ideas**, not durable tests by itself.
+
+## Synthetic targets
+
+| Target | URL |
+|--------|-----|
+| Web | https://smart-shop-lab-web-frontend.vercel.app |
+| API health | https://smartshoplab.onrender.com/health |
+| Catalog | https://smartshoplab.onrender.com/api/products |
+
+Canary: `npm run test:synthetic` → `monitoring/synthetic/check.mjs`. The executable source of truth for URLs and expectations is `monitoring/synthetic/targets.json` (keep this table in sync). Override targets with `SYNTHETIC_WEB_URL` / `SYNTHETIC_API_URL` to probe a local stack.
+
+## CI model
+
+| Workflow | Role | Trigger |
+|----------|------|---------|
+| `pipeline.yml` | Orchestrator: decides which stages run | Pull request to `main`; manual with `stage` = `gate` / `regression` / `synthetic` |
+| `_test-build.yml` | TestBuild: `npm ci` + `npm run build` | Called by the pipeline |
+| `_smoke.yml` | Smoke: only Playwright specs tagged `@p0` (`--grep @p0`) | Called by the pipeline |
+| `_regression.yml` | Regression: all web specs + Newman + Pact (no demo FAILs, no AI evals) | Manual (`stage=regression`) |
+| `_synthetic.yml` | Canary stage | Called by `synthetic.yml` and the pipeline |
+| `synthetic.yml` | Scheduled canary (every 6 hours) + manual | Cron / manual |
+| `qa-reports.yml` | **Evidence → GitHub Pages** publisher (concurrency `cancel-in-progress: true`) | Push to `main` / manual |
+
+- The pipeline's `Gate` job is the single check to require in branch protection (TestBuild + Smoke).
+- Gate failures (block merge) are separate from evidence-publishing failures and from monitoring (canary never blocks a PR).
+- Smoke selects tests by the Playwright tag `@p0` (`test(title, { tag: '@p0' }, fn)`), not by the title text. Priorities are tags (`@p0`, `@p1`); keep the `@atc:` id in the title for traceability.
+- Reusable workflows must live in `.github/workflows/` (GitHub requirement); the `_` prefix marks "not run on their own".
+- Cancelled concurrent runs are not product failures.

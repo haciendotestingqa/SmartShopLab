@@ -1,0 +1,41 @@
+name: Stage - Smoke
+
+# Reusable stage (called by pipeline.yml). Fast confidence: only the P0 architecture
+# specs (tagged `@p0`). The Playwright config starts the backend and web itself
+# and the backend uses the AI mock, so no secrets or third-party quota are needed.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke (P0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node and install
+        uses: ./.github/actions/setup-node-deps
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright P0 specs
+        working-directory: tests/e2e-web
+        run: npx playwright test tests/architecture --grep @p0
+        env:
+          CI: 'true'
+
+      - name: Upload Playwright evidence
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-playwright-evidence
+          path: |
+            tests/e2e-web/playwright-report
+            tests/e2e-web/test-results
+          retention-days: 7

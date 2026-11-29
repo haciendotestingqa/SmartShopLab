@@ -30,6 +30,7 @@ tests/contract-tests/logs/
 tests/contract-tests/reports/
 tests/performance/reports/
 tests/e2e-mobile/reports/
+monitoring/synthetic/reports/
 reports-site/
 
 # published-reports: solo HTML demo en git (README y resto, uso interno)
