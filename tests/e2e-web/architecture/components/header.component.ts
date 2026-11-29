@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { UiBase } from './ui-base';
 
 export class HeaderComponent extends UiBase {
-  /** Accessible name is "Cart with N items"; matched by prefix so the count is not hard-coded. */
+  /** Accessible name is "Cart with N item(s)"; matched by prefix so the count is not hard-coded. */
   cartButton(): Locator {
     return this.page.getByRole('button', { name: /^Cart with/ });
   }
