@@ -201,6 +201,15 @@ function flowNameFromCommandFile(file: string): string {
     .replace(/\.json$/, '');
 }
 
+/**
+ * Shows a path without the machine's home directory, so published reports do not
+ * leak the local user name. The run folder name keeps the real date of the run.
+ */
+function displayPath(absPath: string): string {
+  const home = os.homedir();
+  return absPath.startsWith(home) ? `~${absPath.slice(home.length)}` : absPath;
+}
+
 function rowsFromCommandFiles(
   runDir: string,
   commandFiles: string[]
@@ -217,7 +226,7 @@ function rowsFromCommandFiles(
     rows.push({
       name: `Flow: ${flowName}`,
       passed: entries.every((e) => statusPassed(e.metadata?.status)),
-      detail: `${entries.length} steps · artifact: ${path.join(runDir, file)}`,
+      detail: `${entries.length} steps · artifact: ${displayPath(path.join(runDir, file))}`,
     });
 
     for (const entry of entries) {
@@ -296,7 +305,7 @@ function writeOneReport(options: {
     includeJudge ? 'suite: Maestro UI + LLM-as-judge' : 'suite: Maestro UI',
     `${totalSteps - failedSteps}/${totalSteps} steps OK`,
     verdict && typeof verdict.score === 'number' ? `judge score=${verdict.score.toFixed(2)}` : null,
-    `debug: ${runDir}`,
+    `debug: ${displayPath(runDir)}`,
     screenshots.length ? `${screenshots.length} screenshot(s)` : null,
   ]
     .filter(Boolean)
