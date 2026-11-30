@@ -328,6 +328,8 @@ SmartShopLab/
 | `EXPO_PUBLIC_AI_PROVIDER` | Mobile AI provider | `openrouter` for real LLM |
 | `OPENROUTER_API_KEY` | OpenRouter key | `.env.ai-evals` (gitignored) / Render env |
 | `OPENROUTER_MODEL` | Free model id | e.g. `nvidia/nemotron-3.5-lightning:free` |
+| `MAESTRO_BACKUP_DIR` | Where `npm run test:mobile*` copies the Maestro run folders (`~/.maestro/tests`), which Maestro purges after 14 days | `~/maestro-runs-backup` |
+| `MAESTRO_BACKUP` | Set to `0` to skip that backup | enabled |
 
 > [!WARNING]
 > OpenRouter **free-models-per-day** quotas are low. Retries + fallbacks burn the daily budget quickly. After changing `.env.ai-evals`, **restart the backend** so it reloads the key (avoid two processes on `:3001`).

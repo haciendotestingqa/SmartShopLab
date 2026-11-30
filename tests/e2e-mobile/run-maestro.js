@@ -10,10 +10,14 @@
  *   - iOS: simulator UDID (if missing, uses booted sim)
  *
  * Driver port: MAESTRO_DRIVER_HOST_PORT (Maestro default 7001).
+ *
+ * Backup: run folders in ~/.maestro/tests are copied to MAESTRO_BACKUP_DIR
+ * (default ~/maestro-runs-backup) before and after each run. MAESTRO_BACKUP=0 disables it.
  */
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { backupMaestroRuns } = require('./backup-runs');
 
 const root = path.resolve(__dirname, '../..');
 const target = process.argv[2] || 'tests/e2e-mobile/flows/';
@@ -205,7 +209,11 @@ if (needsJudge) {
   console.log('(ai-chat: judge via POST /api/ai/judge; key only in backend .env.ai-evals)\n');
 }
 
+// Maestro purges run folders older than 14 days when a run ends, so copy the
+// existing ones first, and the new run right after it finishes.
+backupMaestroRuns({ label: 'before the run' });
 const result = run('maestro', args);
+backupMaestroRuns({ label: 'after the run' });
 
 const reportEnv = {
   ...process.env,
