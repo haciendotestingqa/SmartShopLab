@@ -87,11 +87,11 @@ Web app (dark theme is the default; the toggle switches to light):
 |------|------------------------|
 | ![Cart with two items and total](docs/images/web-cart.png) | ![Lumina assistant answering a laptop question](docs/images/web-chat.png) |
 
-Mobile app (Expo Go on Android, catalog and cart):
+Mobile app (Expo Go on Android; the chat uses a real LLM through OpenRouter):
 
-| Catalog | Cart |
-|---------|------|
-| ![Mobile catalog on Android](docs/images/mobile-catalog.png) | ![Mobile cart on Android](docs/images/mobile-cart.png) |
+| Catalog | Cart | Lumina chat (real LLM) |
+|---------|------|------------------------|
+| ![Mobile catalog on Android](docs/images/mobile-catalog.png) | ![Mobile cart on Android](docs/images/mobile-cart.png) | ![Lumina assistant answering on Android with a real LLM reply](docs/images/mobile-chat.png) |
 
 QA evidence published on every `main` push ([open the site](https://haciendotestingqa.github.io/SmartShopLab/)):
 
