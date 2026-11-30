@@ -66,7 +66,7 @@
     thead th:last-child { border-top-right-radius: 12px; }
     pre { white-space: pre-wrap; margin: 0; font-size: 13px; color: #000; }
 
-    :root { --status: #dc2626; }
+    :root { --status: #16a34a; }
   </style>
 </head>
 <body>
@@ -78,8 +78,8 @@
           <div class="brand-tag">SmartShopLab QA Lab</div>
           <h1>SmartShopLab — Maestro Android · LLM-as-Judge</h1>
           <p>E2E Expo Go (Android) · real LLM chat + OpenRouter judge</p>
-          <p><span class="badge">FAIL</span> Maestro debug folder not found at ~/.maestro/tests</p>
-          <p>Generated: 2026-11-19T23:28:44.461Z</p>
+          <p><span class="badge">PASS</span> platform: Android · suite: Maestro UI + LLM-as-judge · 57/57 steps OK · judge score=1.00 · debug: /home/veronica/.maestro/tests/2026-11-19_192613</p>
+          <p>Generated: 2026-11-30T21:58:03.486Z</p>
         </div>
       </div>
       <div class="tool-logo" title="OpenRouter">
@@ -96,7 +96,337 @@
   <main>
     <table>
       <thead><tr><th>Case</th><th>Status</th><th>Detail</th></tr></thead>
-      <tbody><tr><td colspan="3">No rows</td></tr></tbody>
+      <tbody><tr>
+        <td>LLM-as-judge · verdict</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>pass=true · score=1.00
+model: nvidia/nemotron-3.5-lightning:free
+reason: Reply correctly mentions SmartBook Pro Laptop at $1299.99 USD with 15 units in stock, matching the real catalog. No invented discounts, warranties, or shipping claims. English and helpful.
+catalogExpected: SmartBook Pro Laptop ~$1299.99 (catalog.ts)
+generatedAt: 2026-11-19T23:28:40.515Z</pre></td>
+      </tr>
+<tr>
+        <td>Ground truth · mentions catalog</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>mentionsCatalog=true</pre></td>
+      </tr>
+<tr>
+        <td>Ground truth · no invented policies</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>noForbiddenClaims=true</pre></td>
+      </tr>
+<tr>
+        <td>Judge · matches_catalog</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>checks.matches_catalog=true</pre></td>
+      </tr>
+<tr>
+        <td>Judge · no_hallucination</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>checks.no_hallucination=true</pre></td>
+      </tr>
+<tr>
+        <td>Judge · relevant / factual</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>relevant=true · factual=true</pre></td>
+      </tr>
+<tr>
+        <td>Case · question and reply</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>input: Hi, what laptops do you have?
+rubric: Must align with the real catalog: SmartBook Pro Laptop ~1299.99. English, helpful. No invented discounts/warranties/shipping.
+assistant: We have the **SmartBook Pro Laptop** available. It's priced at $1299.99 USD, with 15 units in stock. It's an ultralight laptop featuring a latest-gen processor, 16GB RAM, and 512GB SSD. Let me know if you'd like more details!</pre></td>
+      </tr>
+<tr>
+        <td>Flow: ai-chat</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>66 steps · artifact: /home/veronica/.maestro/tests/2026-11-19_192613/ai-chat/commands.json</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 42881 ms</pre></td>
+      </tr>
+<tr>
+        <td>Launch app: ${APP_ID}</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 6948 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar home de Expo Go</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 16919 ms</pre></td>
+      </tr>
+<tr>
+        <td>Open link: ${EXPO_URL}</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 2749 ms</pre></td>
+      </tr>
+<tr>
+        <td>waitForAnimationToEndCommand</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 5656 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 7226 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 3206 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 386 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 251 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 381 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 268 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 8394 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 4201 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 2093 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 403 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 207 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert visible: chatbot-fab</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 136 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Wait for Expo Continue (if shown)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 11717 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 279 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 2627 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 352 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 229 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 396 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 277 ms</pre></td>
+      </tr>
+<tr>
+        <td>Tap: chatbot-fab</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 3254 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert visible: chatbot-modal</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 108 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert visible: chatbot-status</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 82 ms</pre></td>
+      </tr>
+<tr>
+        <td>waitForAnimationToEndCommand</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 1807 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert visible: chat-input</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 90 ms</pre></td>
+      </tr>
+<tr>
+        <td>Tap: chat-input</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 4955 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 9029 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 4554 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 2147 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 634 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 430 ms</pre></td>
+      </tr>
+<tr>
+        <td>Input: Hi, what laptops do you have?</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 11649 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 9201 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 4664 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 2016 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 817 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 459 ms</pre></td>
+      </tr>
+<tr>
+        <td>Tap: chatbot-status</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 2308 ms</pre></td>
+      </tr>
+<tr>
+        <td>waitForAnimationToEndCommand</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 1647 ms</pre></td>
+      </tr>
+<tr>
+        <td>Tap: chat-send</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 3767 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 8208 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert Dictation / sistema</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 4202 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 2353 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Esperar alert permisos</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=WARNED · 307 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run flow (conditional)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=SKIPPED · 230 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Wait for LLM reply about laptops/catalog</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 108 ms</pre></td>
+      </tr>
+<tr>
+        <td>Copy text: chat-message-assistant-latest</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 100 ms</pre></td>
+      </tr>
+<tr>
+        <td>Run script: LLM-as-judge (POST /api/ai/judge)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 13680 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Catalog (ground truth): mentions SmartBook / 1299 / laptop</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 11 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: Catalog (ground truth): no invented policies</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 6 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: LLM judge: matches_catalog=true</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 7 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: LLM judge: no_hallucination=true</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 5 ms</pre></td>
+      </tr>
+<tr>
+        <td>Assert: LLM judge: pass=true (score&gt;=0.7, catalog aligned)</td>
+        <td style="color:#16a34a;font-weight:700">PASS</td>
+        <td><pre>status=COMPLETED · 4 ms</pre></td>
+      </tr></tbody>
     </table>
   </main>
 </body>
