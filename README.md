@@ -4,9 +4,18 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Playwright](https://img.shields.io/badge/Playwright-E2E%20web-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2052-000020?logo=expo&logoColor=white)](https://expo.dev/)
+[![Canary](https://github.com/haciendotestingqa/SmartShopLab/actions/workflows/synthetic.yml/badge.svg)](https://github.com/haciendotestingqa/SmartShopLab/actions/workflows/synthetic.yml)
 [![Reports](https://img.shields.io/badge/QA%20reports-GitHub%20Pages-222?logo=githubpages&logoColor=white)](https://haciendotestingqa.github.io/SmartShopLab/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistant (**Lumina**). Built to practice full-stack TypeScript and a layered test strategy: E2E, contracts, API, load, and LLM quality.
+
+**What this demonstrates**
+
+- **Layered testing:** UI regression, contracts, API, capacity and LLM quality are kept in separate suites instead of one flaky pile.
+- **Agentic QE:** an `AGENTS.md` entry point, a project-agnostic skill pack and pinned MCP servers let coding agents do QA work consistently.
+- **CI with three roles:** a PR gate (`Gate`), evidence published to GitHub Pages, and a scheduled canary that never blocks a PR.
+- **Finding to fix:** an accessibility bug goes from issue to fix to regression test (see [the example](#example-finding-to-fix)).
 
 **Built by** [@haciendotestingqa](https://github.com/haciendotestingqa)
 
@@ -16,6 +25,7 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 
 - [Overview](#overview)
 - [Live demo](#live-demo)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [How to try the lab](#how-to-try-the-lab)
@@ -23,6 +33,7 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 - [Project layout](#project-layout)
 - [Environment variables](#environment-variables)
 - [AI testing strategy](#ai-testing-strategy)
+- [Agentic QE layer](#agentic-qe-layer)
 - [Design system](#design-system)
 - [API endpoints](#api-endpoints)
 - [CI/CD](#cicd)
@@ -40,6 +51,8 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 | Contracts | Pact | Consumer/provider green path + `magicField` demo break |
 | Load | k6 | Capacity (p95/p99, errors, timeouts) — not model quality |
 | AI evals | OpenRouter + rules / judge | Hallucination probes and rubric scoring |
+| Monitoring | Synthetic canary (Node, no dependencies) | Hosted web + API reachable and serving the right content, every 6 hours |
+| Agentic QE | `AGENTS.md` + skill pack + MCP | Consistent, traceable QA work by coding agents (`@atc` ids, `@p0` smoke tags) |
 | Reports | GitHub Actions → Pages | HTML evidence published on every `main` push |
 
 > [!NOTE]
@@ -61,6 +74,28 @@ Omnichannel e-commerce **QA lab** (web + mobile + API) with an AI store assistan
 
 > [!WARNING]
 > Render free tier has a **cold start** (~30–60 s on the first request). The web/app splash retries `/api/products` with backoff.
+
+## Screenshots
+
+Web app (dark theme is the default; the toggle switches to light):
+
+| Catalog (dark) | Catalog (light) |
+|----------------|-----------------|
+| ![Product catalog, dark theme](docs/images/web-catalog-dark.png) | ![Product catalog, light theme](docs/images/web-catalog-light.png) |
+
+| Cart | Lumina chat (ai-mock) |
+|------|------------------------|
+| ![Cart with two items and total](docs/images/web-cart.png) | ![Lumina assistant answering a laptop question](docs/images/web-chat.png) |
+
+Mobile app (Expo Go on Android; the chat uses a real LLM through OpenRouter):
+
+| Catalog | Cart | Lumina chat (real LLM) |
+|---------|------|------------------------|
+| ![Mobile catalog on Android](docs/images/mobile-catalog.png) | ![Mobile cart on Android](docs/images/mobile-cart.png) | ![Lumina assistant answering on Android with a real LLM reply](docs/images/mobile-chat.png) |
+
+QA evidence published on every `main` push ([open the site](https://haciendotestingqa.github.io/SmartShopLab/)):
+
+![QA Reports index on GitHub Pages](docs/images/qa-reports-site.png)
 
 ## Requirements
 
@@ -111,23 +146,43 @@ node -v && npm -v
 
 ## Quick start
 
+Tested on Linux with Node 22 and npm 10 (Node 20+ is the minimum). The first install takes a few minutes.
+
 ```bash
 git clone https://github.com/haciendotestingqa/SmartShopLab.git
 cd SmartShopLab
-npm install
+npm install                                   # installs every workspace
 
-# Web E2E browsers
 npx playwright install --with-deps chromium   # Linux
 # npx playwright install chromium             # macOS
+```
 
-# API + web
+Check the setup with the web suite. It starts the API (`:3001`) and the web (`:5173`) by itself:
+
+```bash
+npm run test:web                              # 8 tests, expected: all passed
+```
+
+To use the app by hand, run both servers and leave this terminal open:
+
+```bash
 npm run dev
 # backend http://localhost:3001
 # web     http://localhost:5173
 ```
 
-> [!TIP]
-> For a fast local validation loop (path **B**), keep `npm run dev` in one terminal and run the suites from the table in [How to try the lab](#how-to-try-the-lab) in another.
+> [!NOTE]
+> Verified on a fresh clone of `main` (Linux, Node 22): `npm install`, the Chromium install, `npm run build` and `npm run test:contract:consumer`.
+
+### Optional: AI keys
+
+Only the AI suites need a key. The web suite uses the deterministic mock and needs none.
+
+```bash
+cp .env.ai-evals.example .env.ai-evals        # then set OPENROUTER_API_KEY and OPENROUTER_MODEL
+```
+
+Get a key at https://openrouter.ai/keys. The backend reads `.env.ai-evals` at startup, so restart `npm run dev` after editing it.
 
 ## How to try the lab
 
@@ -147,13 +202,17 @@ npm run dev
 
 ### B) Local suites (web + API)
 
+Suites 3, 4, 5 and 6 need the API running, so start it first in its own terminal and leave it open:
+
 ```bash
-npm run dev   # terminal 1 — leave running
+npm run dev   # terminal 1, leave running
 ```
+
+Suites 1 and 2 do not need it (suite 1 starts its own servers). k6 (suite 6) needs the `k6` binary, see [Requirements](#requirements).
 
 | # | Suite | Command | Expected | HTML report |
 |---|-------|---------|----------|-------------|
-| 1 | Playwright | `npm run test:web` | Pass | `tests/e2e-web/reports/playwright-report.html` |
+| 1 | Playwright | `npm run test:web` | 8 passed | `tests/e2e-web/reports/playwright-report.html` |
 | 2 | Pact consumer | `npm run test:contract:consumer` | 3/3 | `tests/contract-tests/reports/pact-consumer-report.html` |
 | 3 | Pact provider | `npm run test:contract:provider` | Green | `tests/contract-tests/reports/pact-provider-report.html` |
 | 3b | Pact demo FAIL | `npm run test:contract:provider:demo-fail` | **Expected FAIL** (`magicField`) | `.../pact-provider-demo-fail-report.html` |
@@ -161,24 +220,41 @@ npm run dev   # terminal 1 — leave running
 | 5 | Newman demo FAIL | `npm run test:api-postman:fail` | Assert `count === 999` fails | `.../newman-demo-fail-report.html` |
 | 6 | k6 | `npm run test:load` | ~40 s, thresholds OK | `tests/performance/reports/k6-report.html` |
 
-**Playwright coverage:** `purchase-flow.spec.ts` (cart outcomes) · `ai-chat.spec.ts` (FAB + mock replies / lifetime-warranty trigger).
+**Playwright coverage:** `purchase-flow.spec.ts` (cart outcomes) · `ai-chat.spec.ts` (FAB + mock replies / lifetime-warranty trigger) · `tests/architecture/catalog-cart.spec.ts` (Components + Fixtures pattern, titles carry `@atc:ATC-CART-NNN`, priorities as `@p0` / `@p1` tags).
 
-### C) Mobile app + Maestro
+Run only the architecture specs, or only the smoke subset that gates PRs:
 
 ```bash
-cp mobile-app/.env.example mobile-app/.env
-# Pick ONE API URL, e.g. local Android:
-# EXPO_PUBLIC_API_URL=http://10.0.2.2:3001
-# EXPO_PUBLIC_AI_PROVIDER=openrouter
-
-npm run start -w mobile-app    # press `a` for Android Expo Go
+cd tests/e2e-web
+npx playwright test tests/architecture --grep @atc   # architecture specs
+npx playwright test tests/architecture --grep @p0    # smoke (PR gate)
 ```
 
-If the emulator loses Metro after AVD restart:
+### C) Mobile app + Maestro (Android emulator)
+
+Steps in order. Each terminal stays open until the last step.
+
+1. **Emulator:** create an Android AVD with Google Play, boot it, and install **Expo Go for SDK 52** on it. The Expo CLI tells you which Expo Go version it expects.
+2. **Mobile env:** point the app at your local API.
+   ```bash
+   cp mobile-app/.env.example mobile-app/.env
+   # keep this line (the emulator reaches your PC at 10.0.2.2):
+   # EXPO_PUBLIC_API_URL=http://10.0.2.2:3001
+   ```
+3. **API** (terminal 1): `npm run dev:backend`
+4. **Metro** (terminal 2): `npm run start -w mobile-app`, then press `a` to open the app in Expo Go.
+5. **Maestro:** install the CLI, then open a new terminal and check it with `maestro --version`. The runner works with the emulator at `emulator-5554` by default; to change it, copy `.env.maestro.local.example` to `.env.maestro.local`.
+6. **Run the flows** (terminal 3):
+   ```bash
+   npm run test:mobile -- tests/e2e-mobile/flows/catalog-and-cart.yaml
+   npm run test:mobile:ai   # also needs .env.ai-evals; uses your OpenRouter quota
+   ```
+
+If the emulator loses Metro after an AVD restart, reconnect the ports:
 
 ```bash
 adb reverse tcp:8081 tcp:8081
-adb reverse tcp:3001 tcp:3001   # local API only
+adb reverse tcp:3001 tcp:3001
 ```
 
 | Command | Flow |
@@ -197,17 +273,18 @@ npm run reports:collect
 
 | Script | Tool | Prerequisites |
 |--------|------|---------------|
-| `npm run test:web` | Playwright | Browsers installed; auto-starts stack |
-| `npm run test:mobile` | Maestro | Expo Go + emulator |
-| `npm run test:mobile:ai` | Maestro + judge | Metro + backend + `.env.ai-evals` |
-| `npm run test:load` | k6 | Backend `:3001` |
-| `npm run test:api-postman` | Newman | Backend `:3001` |
-| `npm run test:api-postman:fail` | Newman | Backend `:3001` (lab FAIL) |
-| `npm run test:contract` | Pact critical | Backend `:3001` |
-| `npm run test:contract:consumer` | Pact consumer | No backend |
-| `npm run test:contract:provider` | Pact provider | Backend `:3001` |
-| `npm run test:contract:*:demo-fail` | Pact demo | Expected break |
-| `npm run test:ai` | Heuristic evals | `.env.ai-evals` |
+| `npm run test:web` | Playwright | Chromium installed. Starts backend and web itself |
+| `npm run test:synthetic` | Canary | Internet access. Probes the hosted web + API (override with `SYNTHETIC_WEB_URL` / `SYNTHETIC_API_URL` to test locally) |
+| `npm run test:mobile` | Maestro | Emulator with Expo Go, Metro running, backend running (`npm run dev:backend`) |
+| `npm run test:mobile:ai` | Maestro + judge | Same as above, plus `.env.ai-evals` with a key |
+| `npm run test:load` | k6 | `k6` installed, backend running (`npm run dev`) |
+| `npm run test:api-postman` | Newman | Backend running (`npm run dev`) |
+| `npm run test:api-postman:fail` | Newman | Backend running (lab FAIL) |
+| `npm run test:contract` | Pact critical | Backend running |
+| `npm run test:contract:consumer` | Pact consumer | Nothing |
+| `npm run test:contract:provider` | Pact provider | Backend running |
+| `npm run test:contract:*:demo-fail` | Pact demo | Backend running; expected break |
+| `npm run test:ai` | Heuristic evals | `.env.ai-evals` with `OPENROUTER_API_KEY` |
 | `npm run test:ai:judge` | LLM judge only | `.env.ai-evals` (no emulator) |
 
 ## Project layout
@@ -218,14 +295,23 @@ SmartShopLab/
 ├── web-frontend/            # React + Vite + Tailwind
 ├── mobile-app/              # React Native + Expo + NativeWind
 ├── tests/
-│   ├── e2e-web/             # Playwright
+│   ├── e2e-web/             # Playwright (specs + architecture/ Components + Fixtures)
 │   ├── e2e-mobile/          # Maestro flows
 │   ├── performance/         # k6
 │   ├── api-integration/     # Postman / Newman
 │   ├── contract-tests/      # Pact
 │   └── ai-evals/            # Heuristic + LLM-as-judge
+├── monitoring/synthetic/    # Canary probes for the hosted web + API (check.mjs + targets.json)
+├── packages/agentic-qe/     # Project-agnostic skill pack (source of truth)
+├── .agents/skills/          # Symlink to the skill pack so agents discover it
+├── AGENTS.md                # Agent entry point: map, rules, Project profile
+├── .mcp.json                # Pinned MCP servers (.cursor/mcp.json links to it)
+├── scripts/                 # collect-reports.js (local HTML → published-reports/)
 ├── published-reports/       # Versioned HTML for GitHub Pages
-└── .github/workflows/       # pipeline (orchestrator) + reusable stages + canary + qa-reports → Pages
+├── docs/images/             # README screenshots
+└── .github/
+    ├── workflows/           # pipeline (orchestrator) + reusable stages + canary + qa-reports → Pages
+    └── actions/             # Composite action shared by the stages (setup-node-deps)
 ```
 
 ## Environment variables
@@ -252,6 +338,31 @@ SmartShopLab/
 | Command | `npm run test:web` | `npm run test:mobile:ai` |
 
 Mock answers *“does chat work?”*; the judge answers *“is the answer acceptable for the store?”*. k6 measures **capacity**, not model quality.
+
+## Agentic QE layer
+
+How coding agents (Cursor, Claude Code, OpenCode) are set up to do QA work in this repo:
+
+| Piece | Where | Role |
+|-------|-------|------|
+| Entry point | [`AGENTS.md`](AGENTS.md) | Monorepo map, non-negotiables and a **Project profile** (URLs, commands, quirks, intentional failures) |
+| Skill pack | [`packages/agentic-qe/`](packages/agentic-qe/README.md) | Five project-agnostic skills; the registry says which one to load |
+| Rule bridge | `.cursor/rules/` | Makes the agent read `AGENTS.md` and the registry before QA work |
+| MCP servers | [`.mcp.json`](.mcp.json) | `playwright` (explore the running UI) and `context7` (current library docs), versions pinned |
+| Test pattern | `tests/e2e-web/architecture/` | Components + Fixtures, specs traced with `@atc:ATC-<AREA>-NNN` |
+
+Skills in the pack (one at a time, chosen by task):
+
+| Skill | Use it to |
+|-------|-----------|
+| `shift-left-refinement` | Turn a diff or story into a test plan before writing automation |
+| `agentic-exploratory-testing` | Explore a flow through UI, API and state; log findings |
+| `playwright-architecture-automation` | Write specs with the Components + Fixtures pattern |
+| `release-gate-signoff` | Aggregate evidence into GO / GO_WITH_RISK / NO-GO |
+| `synthetic-observability-triage` | Classify a canary or CI failure and pick one next action |
+
+> [!NOTE]
+> Skills never hold project values. URLs, ports and quirks live only in the Project profile, so the same pack can be reused in other repositories.
 
 ## Design system
 
@@ -295,8 +406,8 @@ The lab tracks one finding end to end, from the report to the fix:
 1. **Finding:** the cart button read `Cart with 1 items`, and every add-to-cart button had the same accessible name. Recorded as issues [#2](https://github.com/haciendotestingqa/SmartShopLab/issues/2) and [#3](https://github.com/haciendotestingqa/SmartShopLab/issues/3) with priority labels.
 2. **Fix:** [PR #7](https://github.com/haciendotestingqa/SmartShopLab/pull/7) uses the singular form for one item and names each button after its product (`Add to Cart: <product>`). The visible text stays first, as WCAG 2.5.3 (Label in Name) requires.
 3. **Verification:** `@atc:ATC-CART-005` fails on the old label (`Received: "Cart with 1 items"`) and passes on the fix. The add-to-cart locators in `purchase-flow` and the architecture specs use the new accessible names.
-4. **Closure:** `Closes #2` and `Closes #3` in the PR description close both issues when it merges.
+4. **Closure:** the PR description carried `Closes #2` and `Closes #3`, so merging it closed both issues.
 
 ## License
 
-Educational lab by [@haciendotestingqa](https://github.com/haciendotestingqa) — SmartShopLab.
+[MIT](LICENSE). Educational lab by [@haciendotestingqa](https://github.com/haciendotestingqa) — SmartShopLab.
