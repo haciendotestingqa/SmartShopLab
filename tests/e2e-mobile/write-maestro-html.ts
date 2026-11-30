@@ -175,6 +175,32 @@ function judgeRows(verdict: JudgeVerdictFile): HtmlReportRow[] {
   ];
 }
 
+/**
+ * Lists the command logs of a Maestro run, as paths relative to runDir.
+ * Current Maestro writes `<flow>/commands.json` per flow folder; older runs wrote
+ * `commands-(<flow>).json` at the top level. Both layouts are supported.
+ */
+function listCommandFiles(runDir: string | null): string[] {
+  if (!runDir || !existsSync(runDir)) return [];
+  const legacy = readdirSync(runDir)
+    .filter((f) => f.startsWith('commands-') && f.endsWith('.json'));
+  const perFlow = readdirSync(runDir)
+    .filter((f) => statSync(path.join(runDir, f)).isDirectory())
+    .filter((f) => existsSync(path.join(runDir, f, 'commands.json')))
+    .map((f) => path.join(f, 'commands.json'));
+  return [...legacy, ...perFlow].sort();
+}
+
+function flowNameFromCommandFile(file: string): string {
+  if (path.basename(file) === 'commands.json') {
+    return path.dirname(file);
+  }
+  return file
+    .replace(/^commands-\(/, '')
+    .replace(/\)\.json$/, '')
+    .replace(/\.json$/, '');
+}
+
 function rowsFromCommandFiles(
   runDir: string,
   commandFiles: string[]
@@ -184,10 +210,7 @@ function rowsFromCommandFiles(
   let totalSteps = 0;
 
   for (const file of commandFiles) {
-    const flowName = file
-      .replace(/^commands-\(/, '')
-      .replace(/\)\.json$/, '')
-      .replace(/\.json$/, '');
+    const flowName = flowNameFromCommandFile(file);
     const raw = JSON.parse(readFileSync(path.join(runDir, file), 'utf-8')) as MaestroCommandEntry[];
     const entries = Array.isArray(raw) ? raw : [];
 
@@ -302,12 +325,7 @@ function main(): void {
   const runDir = runDirArg ? path.resolve(runDirArg) : latestMaestroRunDir();
   const kindHint = (process.env.MAESTRO_REPORT_KIND || '').trim().toLowerCase();
 
-  const commandFiles =
-    runDir && existsSync(runDir)
-      ? readdirSync(runDir)
-          .filter((f) => f.startsWith('commands-') && f.endsWith('.json'))
-          .sort()
-      : [];
+  const commandFiles = listCommandFiles(runDir);
 
   const aiFiles = commandFiles.filter(isAiChatFile);
   const uiFiles = commandFiles.filter((f) => !isAiChatFile(f));

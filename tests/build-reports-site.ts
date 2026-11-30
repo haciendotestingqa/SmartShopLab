@@ -45,7 +45,12 @@ interface ReportEntry {
 const root = path.resolve(__dirname, '..');
 const outDir = path.join(root, 'reports-site');
 
-/** Directories to scan. published-reports wins on same basename+group. */
+/**
+ * Directories to scan. On a same basename+group clash, the fresh CI output
+ * (tests/**\/reports) wins over the committed snapshots in published-reports/.
+ * Maestro is the exception: CI cannot run it, so its published-reports/maestro
+ * copies are the only source.
+ */
 const SOURCE_DIRS = [
   'tests/e2e-web/reports',
   'tests/api-integration/reports',
@@ -110,13 +115,14 @@ function titleFromFile(filePath: string): string {
 }
 
 function collectReports(): ReportEntry[] {
-  // Key: group::basename — published-reports wins over tests/**/reports
+  // Key: group::basename — fresh CI output (tests/**/reports) beats snapshots;
+  // published-reports/maestro is the only Maestro source, so it ranks high too.
   type Candidate = ReportEntry & { prefer: number; absPath: string };
   const byKey = new Map<string, Candidate>();
 
   for (const dir of SOURCE_DIRS) {
     const absDir = path.join(root, dir);
-    const prefer = dir.startsWith('published-reports') ? 2 : 1;
+    const prefer = dir.startsWith('published-reports') && dir !== 'published-reports/maestro' ? 1 : 2;
     for (const file of listHtmlFiles(absDir)) {
       const group = groupForReport(dir, file);
       if (!group) continue;
